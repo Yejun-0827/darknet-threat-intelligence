@@ -1,6 +1,6 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
 *.pyd
 *.db
@@ -8,19 +8,53 @@ __pycache__/
 .env
 venv/
 .venv/
+env/
+ENV/
+env.bak/
+venv.bak/
 
-# VSCode / macOS
-.vscode/
-.DS_Store
-
-# Docker
-mongo_data/
+# Logs / PIDs
 *.log
 *.pid
 
-# Playwright cache
+# macOS & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Docker / Mongo / Data
+mongo_data/
+data/
 playwright/.cache/
 
-# Flask cache
+# Flask
 instance/
-__pycache__/
+.webassets-cache
+
+# Build / Distribution
+build/
+dist/
+.eggs/
+*.egg-info/
+*.egg
+MANIFEST
+
+# Test / Coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.cache
+.pytest_cache/
+nosetests.xml
+coverage.xml
+
+# Jupyter / PyCharm
+.ipynb_checkpoints
+.pyre/
+.mypy_cache/
+.pytype/
+
+# Other
+__pypackages__/
+.ruff_cache/
