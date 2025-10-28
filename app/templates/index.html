@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Darknet Intelligence Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>🕵️‍♂️ Darknet Intelligence Dashboard</h1>
+  <nav style="margin-top:10px;">
+    <a class="cat-btn {% if active_tab=='darknetARMY' %}active{% endif %}" href="/">DarknetARMY</a>
+    <a class="cat-btn {% if active_tab=='darkleak' %}active{% endif %}" href="/darkleak">DarkLeak</a>
+    <a class="cat-btn {% if active_tab=='lockbit' %}active{% endif %}" href="/lockbit">LockBit</a>
+    <a class="cat-btn {% if active_tab=='darkforum' %}active{% endif %}" href="/darkforum">DarkForum</a>
+  </nav>
+</header>
+
+<main>
+  {% for post in posts %}
+  <div class="card">
+    <h3>{{ post.title or '제목 없음' }}</h3>
+    <p><b>수집 시각:</b> {{ post.collected_at or 'N/A' }}</p>
+    {% if post.url %}
+    <p><a class="link" target="_blank" href="{{ post.url }}">원문 보기 🔗</a></p>
+    {% endif %}
+
+    <p class="content">{{ (post.get('content') or post.get('content_text') or '내용 없음')[:600] }}{% if (post.get('content') or '')|length > 600 %}...{% endif %}</p>
+
+    {% set a = post.get('analysis', {}) %}
+    <hr />
+    <div class="analysis">
+      <h4>🧠 자동 분석 결과</h4>
+      <ul>
+        <li>📅 <b>공격일:</b> {{ a.attack_date or '추정 불가' }}</li>
+        <li>🌎 <b>국가:</b> {{ a.country|join(', ') if a.country else '미확인' }}</li>
+        <li>🏢 <b>조직명:</b> {{ a.organization|join(', ') if a.organization else '미확인' }}</li>
+        <li>🎯 <b>피해 범위:</b> {{ a.victim_scope or '미확인' }}</li>
+        <li>💣 <b>공격 목적:</b> {{ a.attack_purpose or '미확인' }}</li>
+        <li>🏭 <b>산업군:</b> {{ a.industry or '미분류' }}</li>
+        <li>🧾 <b>PII 지표:</b> email {{ a.pii_indicators.emails if a.pii_indicators else 0 }}, phone {{ a.pii_indicators.phones if a.pii_indicators else 0 }}</li>
+        <li>✅ <b>신뢰도:</b> {{ a.confidence if a.confidence else 0 }}</li>
+      </ul>
+    </div>
+  </div>
+  {% else %}
+    <p style="text-align:center;margin-top:40px;">⚠️ 수집된 데이터가 없습니다.</p>
+  {% endfor %}
+</main>
+</body>
+</html>

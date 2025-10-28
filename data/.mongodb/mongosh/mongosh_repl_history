@@ -1,0 +1,5 @@
+exit
+db.darknetARMY.find().limit(3);
+db.darknetARMY.countDocuments();
+use darknet
+show dbs

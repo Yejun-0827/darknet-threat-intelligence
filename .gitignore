@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+.env
+venv/
+.venv/
+
+# VSCode / macOS
+.vscode/
+.DS_Store
+
+# Docker
+mongo_data/
+*.log
+*.pid
+
+# Playwright cache
+playwright/.cache/
+
+# Flask cache
+instance/
+__pycache__/

@@ -1,0 +1,17 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install flask pymongo spacy transformers rapidfuzz dateparser 
+
+# spaCy 영어 모델 추가 설치
+RUN python -m spacy download en_core_web_sm
+COPY ./app /app
+
+# 로그 버퍼링 방지
+ENV PYTHONUNBUFFERED=1
+
+# Flask 실행
+CMD ["python", "app.py"]

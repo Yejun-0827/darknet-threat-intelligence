@@ -1,0 +1,79 @@
+version: "3.8"
+
+services:
+  tor-proxy:
+    image: dperson/torproxy
+    container_name: tor-proxy
+    restart: always
+    ports:
+      - "9050:9050"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "9050"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:6.0
+    container_name: darknet-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    entrypoint: ["/bin/bash", "-c", "
+      mongod --replSet rs0 --bind_ip_all &
+      sleep 5 &&
+      mongosh --eval 'rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"darknet-mongo:27017\"}]})' || true &&
+      wait
+      "]
+
+
+
+  crawler:
+    build: .
+    container_name: darknet-crawler
+    environment:
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
+    depends_on:
+      mongo:
+        condition: service_started
+      tor-proxy:
+        condition: service_healthy
+    restart: always
+    volumes:
+      - .:/app
+    command: ["python", "-u", "run_crawler.py"]
+
+  flask:
+    build:
+      context: .
+      dockerfile: Dockerfile.flask
+    container_name: darknet-flask
+    depends_on:
+      - mongo
+    ports:
+      - "5050:5000"
+    restart: always
+    
+
+  notifier:                   # ✅ 주의! crawler와 같은 level
+    build: .
+    container_name: darknet-notifier
+    depends_on:
+      - mongo
+    environment:
+      - PYTHONPATH=/app
+      - MONGO_URI=mongodb://mongo:27017/
+      - DB_NAME=darknet_crawler
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
+    command: ["python", "-u", "scripts/poller_notifier.py"]
+    restart: always
+
+volumes:
+  mongo_data:

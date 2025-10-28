@@ -1,0 +1,12 @@
+aiohttp
+aiohttp_socks
+beautifulsoup4
+pymongo
+motor
+playwright
+flask
+spacy
+transformers
+torch
+rapidfuzz
+dateparser
